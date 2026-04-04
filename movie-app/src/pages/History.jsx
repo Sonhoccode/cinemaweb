@@ -57,6 +57,7 @@ const History = () => {
   const handleRemove = async (movieSlug, e) => {
     e.preventDefault(); // Prevent navigation
     try {
+      if (!user?.token) return;
       await fetch(`${import.meta.env.VITE_BACKEND_URL}/history/${movieSlug}`, {
         method: 'DELETE',
         headers: {
@@ -68,40 +69,6 @@ const History = () => {
       console.error('Error deleting history:', error);
     }
   };
-
-  if (isLoading || loading) {
-    return (
-      <div className="min-h-screen pt-24 container mx-auto px-4">
-        <h1 className="text-3xl font-bold text-white mb-8">{t('history.title')}</h1>
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="animate-pulse">
-              <div className="bg-white/10 aspect-[2/3] rounded-xl mb-4"></div>
-              <div className="h-4 bg-white/10 rounded w-3/4"></div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <div className="min-h-screen pt-24 container mx-auto px-4">
-        <h1 className="text-3xl font-bold text-white mb-8">{t('history.title')}</h1>
-        <div className="text-center py-20 bg-primary-lighter rounded-2xl border border-white/5">
-          <h3 className="text-xl font-bold text-white mb-2">{t('comment.loginRequired')}</h3>
-          <p className="text-gray-400 mb-6">{t('history.emptyDesc')}</p>
-          <Link
-            to="/login"
-            className="inline-block px-6 py-3 bg-blue-600 rounded-full text-white font-bold hover:shadow-lg transition-all"
-          >
-            {t('comment.loginNow')}
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   // Deduplicate history by movieSlug, keeping the most recent one
   const uniqueHistory = useMemo(() => (
@@ -154,6 +121,40 @@ const History = () => {
       isMounted = false;
     };
   }, [uniqueHistory, posterMap]);
+
+  if (isLoading || loading) {
+    return (
+      <div className="min-h-screen pt-24 container mx-auto px-4">
+        <h1 className="text-3xl font-bold text-white mb-8">{t('history.title')}</h1>
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="animate-pulse">
+              <div className="bg-white/10 aspect-[2/3] rounded-xl mb-4"></div>
+              <div className="h-4 bg-white/10 rounded w-3/4"></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen pt-24 container mx-auto px-4">
+        <h1 className="text-3xl font-bold text-white mb-8">{t('history.title')}</h1>
+        <div className="text-center py-20 bg-primary-lighter rounded-2xl border border-white/5">
+          <h3 className="text-xl font-bold text-white mb-2">{t('comment.loginRequired')}</h3>
+          <p className="text-gray-400 mb-6">{t('history.emptyDesc')}</p>
+          <Link
+            to="/login"
+            className="inline-block px-6 py-3 bg-blue-600 rounded-full text-white font-bold hover:shadow-lg transition-all"
+          >
+            {t('comment.loginNow')}
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen pt-24 pb-12 bg-primary-darker">
