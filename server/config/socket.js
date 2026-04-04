@@ -1,11 +1,19 @@
 const { Server } = require("socket.io");
 const { prisma } = require("../config/db");
 
+const ALLOWED_ORIGINS = [
+  'https://hsoncinema.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:4173',
+  ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
+];
+
 const initSocket = (server) => {
   const io = new Server(server, {
     cors: {
-      origin: "*", 
-      methods: ["GET", "POST"]
+      origin: ALLOWED_ORIGINS,
+      methods: ["GET", "POST"],
+      credentials: true,
     }
   });
 

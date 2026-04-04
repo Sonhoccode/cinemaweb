@@ -7,12 +7,37 @@ const initSocket = require('./config/socket');
 
 dotenv.config();
 
+// Fail fast if critical env vars are missing
+if (!process.env.JWT_SECRET) {
+  console.error('FATAL: JWT_SECRET is not defined. Exiting.');
+  process.exit(1);
+}
 
+const ALLOWED_ORIGINS = [
+  'https://hsoncinema.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:4173',
+];
+if (process.env.FRONTEND_URL) {
+  ALLOWED_ORIGINS.push(process.env.FRONTEND_URL);
+}
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests with no origin (e.g. curl, Postman in dev)
+    if (!origin || ALLOWED_ORIGINS.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`CORS: origin '${origin}' not allowed`));
+    }
+  },
+  credentials: true,
+};
 
 const app = express();
 const server = http.createServer(app);
 
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

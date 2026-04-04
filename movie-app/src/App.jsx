@@ -17,11 +17,7 @@ import Admin from './pages/Admin';
 import ScrollToTop from './components/common/ScrollToTop';
 
 
-console.log('App.jsx is loading...');
-
 function App() {
-  console.log('App component rendering...');
-  
   return (
     <>
       <Header />
