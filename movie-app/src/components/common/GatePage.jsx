@@ -16,226 +16,290 @@ export default function GatePage({ onUnlock }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
     if (code === ACCESS_CODE) {
       localStorage.setItem(STORAGE_KEY, String(Date.now() + ONE_DAY_MS));
       onUnlock();
-    } else {
-      setError(true);
-      setShaking(true);
-      setTimeout(() => setShaking(false), 500);
-      setTimeout(() => setError(false), 2500);
-      setCode('');
+      return;
     }
+
+    setError(true);
+    setShaking(true);
+    setTimeout(() => setShaking(false), 500);
+    setTimeout(() => setError(false), 2500);
+    setCode('');
   };
 
   return (
-    <div style={styles.overlay}>
-      {/* Animated background blobs */}
-      <div style={styles.blob1} />
-      <div style={styles.blob2} />
+    <div style={styles.page}>
+      <div style={styles.grid} />
+      <div style={styles.glowA} />
+      <div style={styles.glowB} />
 
-      <div style={{ ...styles.card, ...(shaking ? styles.shake : {}) }}>
-        {/* Logo / Icon */}
-        <div style={styles.iconWrap}>
-          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.362a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
+      <div style={{ ...styles.shell, ...(shaking ? styles.shake : {}) }}>
+        <div style={styles.topbar}>
+          <span style={styles.dot} />
+          <span style={styles.dotMuted} />
+          <span style={styles.dotMuted} />
+          <span style={styles.topbarText}>Internal Access Console</span>
         </div>
 
-        <p style={styles.label}>TRUY CẬP RIÊNG TƯ</p>
+        <div style={styles.header}>
+          <div style={styles.badge}>SECURED ACCESS</div>
+          <h1 style={styles.title}>Verification Required</h1>
+          <p style={styles.desc}>
+            This workspace is restricted. Enter the access code to continue.
+          </p>
+        </div>
 
-        <h1 style={styles.title}>CinemaWeb</h1>
-
-        <p style={styles.desc}>
-          Đây là web xem phim cá nhân của <strong style={styles.highlight}>Hoàng Sơn</strong>.
-          <br />
-          Vui lòng liên hệ <strong style={styles.highlight}>hson</strong> để lấy mã vào trang.
-        </p>
-
-        <form onSubmit={handleSubmit} style={styles.form}>
-          <div style={styles.inputWrap}>
-            <svg style={styles.lockIcon} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-              <path d="M7 11V7a5 5 0 0110 0v4"/>
-            </svg>
-            <input
-              type="password"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="Nhập mã truy cập..."
-              style={{
-                ...styles.input,
-                ...(error ? styles.inputError : {}),
-              }}
-              autoFocus
-              autoComplete="off"
-            />
+        <div style={styles.panel}>
+          <div style={styles.panelMeta}>
+            <div>
+              <div style={styles.metaLabel}>Status</div>
+              <div style={styles.metaValue}>Locked</div>
+            </div>
+            <div>
+              <div style={styles.metaLabel}>Mode</div>
+              <div style={styles.metaValue}>Private</div>
+            </div>
+            <div>
+              <div style={styles.metaLabel}>Scope</div>
+              <div style={styles.metaValue}>Authorized only</div>
+            </div>
           </div>
 
-          {error && (
-            <p style={styles.errorMsg}>
-              ❌ Mã không đúng. Vui lòng thử lại.
-            </p>
-          )}
+          <form onSubmit={handleSubmit} style={styles.form}>
+            <label htmlFor="access-code" style={styles.label}>
+              Access code
+            </label>
+            <div style={styles.inputWrap}>
+              <span style={styles.prefix}>#</span>
+              <input
+                id="access-code"
+                type="password"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="Enter code"
+                style={{
+                  ...styles.input,
+                  ...(error ? styles.inputError : {}),
+                }}
+                autoFocus
+                autoComplete="off"
+              />
+            </div>
 
-          <button type="submit" style={styles.btn}>
-            Vào Trang
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginLeft: 8 }}>
-              <path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </button>
-        </form>
+            <button type="submit" style={styles.button}>
+              Continue
+            </button>
+
+            {error && <p style={styles.error}>Invalid access code.</p>}
+          </form>
+        </div>
       </div>
     </div>
   );
 }
 
-// ─── Styles ───────────────────────────────────────────────
 const styles = {
-  overlay: {
+  page: {
     position: 'fixed',
     inset: 0,
-    background: 'radial-gradient(ellipse at 60% 40%, #0d1117 0%, #020409 100%)',
+    overflow: 'hidden',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 9999,
-    overflow: 'hidden',
+    background:
+      'radial-gradient(circle at top, rgba(56, 189, 248, 0.12), transparent 28%), linear-gradient(180deg, #0b1220 0%, #060b14 100%)',
+    color: '#e5eefb',
     fontFamily: "'Inter', 'Segoe UI', sans-serif",
   },
-  blob1: {
+  grid: {
     position: 'absolute',
-    top: '-15%',
+    inset: 0,
+    backgroundImage:
+      'linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px)',
+    backgroundSize: '48px 48px',
+    maskImage: 'linear-gradient(180deg, rgba(0,0,0,0.9), rgba(0,0,0,0.25))',
+    pointerEvents: 'none',
+  },
+  glowA: {
+    position: 'absolute',
+    top: '-10%',
     right: '-10%',
+    width: 420,
+    height: 420,
+    borderRadius: '50%',
+    background: 'radial-gradient(circle, rgba(14,165,233,0.16) 0%, transparent 68%)',
+    filter: 'blur(18px)',
+    pointerEvents: 'none',
+  },
+  glowB: {
+    position: 'absolute',
+    bottom: '-15%',
+    left: '-12%',
     width: 500,
     height: 500,
     borderRadius: '50%',
-    background: 'radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 70%)',
-    filter: 'blur(40px)',
-    animation: 'float 8s ease-in-out infinite',
+    background: 'radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%)',
+    filter: 'blur(24px)',
     pointerEvents: 'none',
   },
-  blob2: {
-    position: 'absolute',
-    bottom: '-15%',
-    left: '-10%',
-    width: 450,
-    height: 450,
-    borderRadius: '50%',
-    background: 'radial-gradient(circle, rgba(14,165,233,0.14) 0%, transparent 70%)',
-    filter: 'blur(40px)',
-    animation: 'float 10s ease-in-out infinite reverse',
-    pointerEvents: 'none',
-  },
-  card: {
+  shell: {
     position: 'relative',
-    background: 'rgba(255,255,255,0.04)',
-    backdropFilter: 'blur(24px)',
-    WebkitBackdropFilter: 'blur(24px)',
-    border: '1px solid rgba(255,255,255,0.08)',
+    width: 'min(92vw, 520px)',
     borderRadius: 24,
-    padding: '48px 40px',
-    maxWidth: 420,
-    width: '90%',
-    textAlign: 'center',
-    boxShadow: '0 32px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06)',
+    border: '1px solid rgba(148, 163, 184, 0.18)',
+    background: 'rgba(8, 15, 28, 0.72)',
+    backdropFilter: 'blur(20px)',
+    WebkitBackdropFilter: 'blur(20px)',
+    boxShadow: '0 30px 80px rgba(0, 0, 0, 0.45)',
+    overflow: 'hidden',
   },
   shake: {
     animation: 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
   },
-  iconWrap: {
-    width: 64,
-    height: 64,
-    background: 'linear-gradient(135deg, rgba(99,102,241,0.3) 0%, rgba(14,165,233,0.2) 100%)',
-    border: '1px solid rgba(99,102,241,0.4)',
-    borderRadius: 16,
+  topbar: {
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'center',
-    margin: '0 auto 20px',
-    color: '#a5b4fc',
+    gap: 8,
+    padding: '14px 18px',
+    borderBottom: '1px solid rgba(148, 163, 184, 0.14)',
+    background: 'rgba(255,255,255,0.02)',
   },
-  label: {
+  dot: {
+    width: 10,
+    height: 10,
+    borderRadius: '50%',
+    background: '#22c55e',
+    boxShadow: '0 0 0 4px rgba(34,197,94,0.12)',
+  },
+  dotMuted: {
+    width: 10,
+    height: 10,
+    borderRadius: '50%',
+    background: 'rgba(148, 163, 184, 0.35)',
+  },
+  topbarText: {
+    marginLeft: 8,
+    fontSize: 12,
+    letterSpacing: '0.12em',
+    textTransform: 'uppercase',
+    color: 'rgba(226, 232, 240, 0.62)',
+  },
+  header: {
+    padding: '28px 28px 10px',
+  },
+  badge: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    padding: '6px 10px',
+    borderRadius: 999,
+    background: 'rgba(56, 189, 248, 0.12)',
+    border: '1px solid rgba(56, 189, 248, 0.2)',
+    color: '#7dd3fc',
     fontSize: 11,
     fontWeight: 700,
-    letterSpacing: '0.18em',
-    color: 'rgba(165,180,252,0.7)',
-    margin: '0 0 10px',
+    letterSpacing: '0.16em',
     textTransform: 'uppercase',
+    marginBottom: 14,
   },
   title: {
-    fontSize: 32,
-    fontWeight: 800,
-    color: '#ffffff',
-    margin: '0 0 18px',
-    background: 'linear-gradient(135deg, #e2e8f0 0%, #a5b4fc 100%)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
+    margin: 0,
+    fontSize: 30,
+    lineHeight: 1.1,
+    letterSpacing: '-0.03em',
+    color: '#f8fbff',
   },
   desc: {
+    margin: '12px 0 0',
+    color: 'rgba(203, 213, 225, 0.74)',
     fontSize: 14.5,
-    color: 'rgba(203,213,225,0.75)',
     lineHeight: 1.7,
-    margin: '0 0 32px',
   },
-  highlight: {
-    color: '#a5b4fc',
-    fontWeight: 600,
+  panel: {
+    padding: '18px 28px 28px',
+  },
+  panelMeta: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+    gap: 12,
+    padding: 14,
+    borderRadius: 18,
+    background: 'rgba(15, 23, 42, 0.72)',
+    border: '1px solid rgba(148, 163, 184, 0.12)',
+    marginBottom: 18,
+  },
+  metaLabel: {
+    fontSize: 11,
+    textTransform: 'uppercase',
+    letterSpacing: '0.12em',
+    color: 'rgba(148, 163, 184, 0.72)',
+    marginBottom: 6,
+  },
+  metaValue: {
+    fontSize: 13,
+    fontWeight: 700,
+    color: '#e2e8f0',
   },
   form: {
     display: 'flex',
     flexDirection: 'column',
-    gap: 12,
+    gap: 10,
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: 600,
+    color: 'rgba(226, 232, 240, 0.82)',
   },
   inputWrap: {
     position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
   },
-  lockIcon: {
+  prefix: {
     position: 'absolute',
+    top: '50%',
     left: 14,
-    color: 'rgba(148,163,184,0.6)',
+    transform: 'translateY(-50%)',
+    color: 'rgba(148, 163, 184, 0.7)',
     pointerEvents: 'none',
+    fontWeight: 700,
   },
   input: {
     width: '100%',
-    padding: '13px 16px 13px 40px',
-    background: 'rgba(0,0,0,0.35)',
-    border: '1px solid rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    color: '#e2e8f0',
-    fontSize: 15,
-    outline: 'none',
-    letterSpacing: '0.08em',
-    transition: 'border-color 0.2s, box-shadow 0.2s',
     boxSizing: 'border-box',
+    padding: '14px 16px 14px 36px',
+    borderRadius: 14,
+    border: '1px solid rgba(148, 163, 184, 0.18)',
+    background: 'rgba(2, 6, 23, 0.8)',
+    color: '#f8fbff',
+    outline: 'none',
+    fontSize: 15,
+    letterSpacing: '0.08em',
+    transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s',
   },
   inputError: {
-    borderColor: 'rgba(239,68,68,0.7)',
-    boxShadow: '0 0 0 3px rgba(239,68,68,0.12)',
+    borderColor: 'rgba(248, 113, 113, 0.8)',
+    boxShadow: '0 0 0 3px rgba(248, 113, 113, 0.12)',
   },
-  errorMsg: {
-    fontSize: 13,
-    color: '#f87171',
-    margin: '2px 0',
-    animation: 'fadeIn 0.2s ease',
-  },
-  btn: {
-    display: 'flex',
+  button: {
+    marginTop: 4,
+    display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: '13px 24px',
-    background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
-    color: '#ffffff',
+    minHeight: 46,
     border: 'none',
-    borderRadius: 12,
+    borderRadius: 14,
+    background: 'linear-gradient(135deg, #38bdf8 0%, #2563eb 100%)',
+    color: '#ffffff',
     fontSize: 15,
     fontWeight: 700,
+    letterSpacing: '0.02em',
     cursor: 'pointer',
-    transition: 'transform 0.15s, box-shadow 0.15s',
-    boxShadow: '0 4px 20px rgba(99,102,241,0.4)',
-    marginTop: 4,
+    boxShadow: '0 10px 30px rgba(37, 99, 235, 0.28)',
+  },
+  error: {
+    margin: '2px 0 0',
+    color: '#fda4af',
+    fontSize: 13,
   },
 };
