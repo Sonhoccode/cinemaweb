@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect } from 'react';
 import authService from '../services/auth';
+import { getFromLocalStorage } from '../utils/helpers';
 
 const AuthContext = createContext();
 
@@ -9,7 +10,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     // Check for logged in user
-    const savedUser = JSON.parse(localStorage.getItem('user'));
+    const savedUser = getFromLocalStorage('user');
     if (savedUser) {
       setUser(savedUser);
     }

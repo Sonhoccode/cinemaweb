@@ -7,6 +7,7 @@ import EpisodeList from '../components/player/EpisodeList';
 import AuthContext from '../context/AuthContext';
 import { SHOW_ROOM_FEATURES } from '../config/features';
 import { useI18n } from '../i18n';
+import { getFromLocalStorage } from '../utils/helpers';
 
 let BACKEND_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
@@ -28,14 +29,10 @@ function Room() {
   const { user, isLoading } = useContext(AuthContext); 
 
   const [username, setUsername] = useState(() => {
-      try {
-          const storedUser = JSON.parse(localStorage.getItem('user'));
-          if (storedUser?.username) return storedUser.username;
-      } catch {}
-      try {
-          const savedRoom = JSON.parse(localStorage.getItem('activeRoom'));
-          if (savedRoom?.username) return savedRoom.username;
-      } catch {}
+      const storedUser = getFromLocalStorage('user');
+      if (storedUser?.username) return storedUser.username;
+      const savedRoom = getFromLocalStorage('activeRoom');
+      if (savedRoom?.username) return savedRoom.username;
       return '';
   });
 
@@ -172,7 +169,7 @@ function Room() {
     newSocket.on('connect', () => {
       console.log('Connected to socket', newSocket.id);
       
-      const savedRoom = JSON.parse(localStorage.getItem('activeRoom'));
+      const savedRoom = getFromLocalStorage('activeRoom');
       const savedRoomId = savedRoom?.roomId;
       const savedName = savedRoom?.username;
       const savedVideoUrl = savedRoom?.videoUrl;

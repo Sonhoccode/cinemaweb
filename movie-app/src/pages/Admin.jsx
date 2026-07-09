@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import authService from '../services/auth';
 import { useI18n } from '../i18n';
+import { getFromLocalStorage } from '../utils/helpers';
 
 function Admin() {
   const [users, setUsers] = useState([]);
@@ -26,7 +27,7 @@ function Admin() {
   if (loading) return <div className="text-white text-center mt-20">Loading...</div>;
   
   // Debug info
-  const currentUser = JSON.parse(localStorage.getItem('user'));
+  const currentUser = getFromLocalStorage('user');
   
   if (error) return (
     <div className="text-red-500 text-center mt-20">

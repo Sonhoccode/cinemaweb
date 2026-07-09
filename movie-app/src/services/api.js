@@ -1,5 +1,12 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
-const IMAGE_PROXY = `${import.meta.env.VITE_API_BASE_URL}/image.php?url=`;
+
+const toList = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  if (Array.isArray(payload?.data?.items)) return payload.data.items;
+  if (Array.isArray(payload?.items)) return payload.items;
+  return [];
+};
 
 export const api = {
   // Get movies with filters
@@ -67,7 +74,7 @@ export const api = {
     try {
       const response = await fetch(`${API_BASE}/the-loai`);
       const data = await response.json();
-      return data;
+      return toList(data);
     } catch (error) {
       console.error("Error fetching categories:", error);
       throw error;
@@ -98,7 +105,7 @@ export const api = {
     try {
       const response = await fetch(`${API_BASE}/quoc-gia`);
       const data = await response.json();
-      return data;
+      return toList(data);
     } catch (error) {
       console.error("Error fetching countries:", error);
       throw error;

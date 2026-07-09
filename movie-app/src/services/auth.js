@@ -1,4 +1,5 @@
 import { api } from './api';
+import { getFromLocalStorage } from '../utils/helpers';
 
 const API_URL = `${import.meta.env.VITE_BACKEND_URL}/auth/`;
 
@@ -55,7 +56,7 @@ const logout = () => {
 
 // Get all users
 const getAllUsers = async () => {
-  const user = JSON.parse(localStorage.getItem('user'));
+  const user = getFromLocalStorage('user');
   const token = user?.token;
 
   if (!token) {

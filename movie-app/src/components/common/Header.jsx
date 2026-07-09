@@ -33,14 +33,12 @@ function Header() {
                 api.getCategories(),
                 api.getCountries()
             ]);
-            setCategories(cats || []);
-            setCountries(counts || []);
+            setCategories(Array.isArray(cats) ? cats : []);
+            setCountries(Array.isArray(counts) ? counts : []);
         } catch (e) {
             console.error("Header data fetch error", e);
         }
     };
-    fetchData();
-
     fetchData();
 
     return () => window.removeEventListener('scroll', handleScroll);

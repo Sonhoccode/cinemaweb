@@ -5,8 +5,12 @@ const STORAGE_KEY = 'hs_gate_until';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 export function isUnlocked() {
-  const until = Number(localStorage.getItem(STORAGE_KEY) || 0);
-  return Date.now() < until;
+  try {
+    const until = Number(localStorage.getItem(STORAGE_KEY) || 0);
+    return Date.now() < until;
+  } catch {
+    return false;
+  }
 }
 
 export default function GatePage({ onUnlock }) {
@@ -18,7 +22,9 @@ export default function GatePage({ onUnlock }) {
     e.preventDefault();
 
     if (code === ACCESS_CODE) {
-      localStorage.setItem(STORAGE_KEY, String(Date.now() + ONE_DAY_MS));
+      try {
+        localStorage.setItem(STORAGE_KEY, String(Date.now() + ONE_DAY_MS));
+      } catch {}
       onUnlock();
       return;
     }
