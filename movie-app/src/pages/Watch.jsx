@@ -11,10 +11,13 @@ import { useI18n } from '../i18n';
 
 function Watch() {
   const { slug } = useParams();
+  const location = useLocation();
   const { t } = useI18n();
   const [movie, setMovie] = useState(null);
   const [currentEpisode, setCurrentEpisode] = useState(0);
   const [serverIndex, setServerIndex] = useState(0);
+  const [useEmbedPlayer, setUseEmbedPlayer] = useState(false);
+  const [autoSwitchedEmbed, setAutoSwitchedEmbed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { user } = useAuth();
@@ -201,13 +204,19 @@ function Watch() {
     }
   };
 
+  // Reset backup player mode when switching movie, server, or episode
+  useEffect(() => {
+    setUseEmbedPlayer(false);
+    setAutoSwitchedEmbed(false);
+  }, [slug, serverIndex, currentEpisode]);
+
   // Keyboard shortcut for Next Episode (Ctrl + I)
   useEffect(() => {
       const handleKeyDown = (e) => {
           if (e.ctrlKey && (e.key === 'i' || e.key === 'I')) {
               e.preventDefault();
-              const serverData = movie?.episodes?.[0]?.server_data || [];
-              if (currentEpisode < serverData.length - 1) {
+              const activeServerData = movie?.episodes?.[serverIndex]?.server_data || [];
+              if (currentEpisode < activeServerData.length - 1) {
                   setCurrentEpisode(prev => prev + 1);
               }
           }
@@ -215,7 +224,7 @@ function Watch() {
 
       window.addEventListener('keydown', handleKeyDown);
       return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentEpisode, movie]);
+  }, [currentEpisode, movie, serverIndex]);
 
   useEffect(() => {
     if (user && movie && !loading) {
@@ -258,10 +267,11 @@ function Watch() {
   if (!movie) return null;
 
   // Safely access episodes
-  // API structure: movie.episodes is an array of server objects
-  // We typically want the first server's data for simplicity, or we can iterate
   const serverData = servers[serverIndex]?.server_data || [];
-  const currentVideoUrl = serverData[currentEpisode]?.link_m3u8;
+  const currentEpItem = serverData[currentEpisode];
+  const currentVideoUrl = currentEpItem?.link_m3u8?.trim() || '';
+  const currentEmbedUrl = currentEpItem?.link_embed?.trim() || '';
+  const shouldRenderEmbed = Boolean(currentEmbedUrl && (useEmbedPlayer || !currentVideoUrl));
 
   return (
     <div className="min-h-screen bg-primary-darker pt-20 pb-10">
@@ -283,12 +293,73 @@ function Watch() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Player Column */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-black rounded-xl overflow-hidden shadow-sm aspect-video relative z-10">
-              {currentVideoUrl ? (
-                <VideoPlayer key={currentVideoUrl} src={currentVideoUrl} />
-              ) : (
-                <div className="flex items-center justify-center h-full text-gray-500">
-                  {t('watch.noSource')}
+            <div className="space-y-3">
+              <div className="bg-black rounded-xl overflow-hidden shadow-sm aspect-video relative z-10">
+                {shouldRenderEmbed ? (
+                  <iframe
+                    key={currentEmbedUrl}
+                    src={currentEmbedUrl}
+                    title={`${movie.name} - ${currentEpItem?.name || currentEpisode + 1}`}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                    allowFullScreen
+                  />
+                ) : currentVideoUrl ? (
+                  <VideoPlayer
+                    key={currentVideoUrl}
+                    src={currentVideoUrl}
+                    onError={() => {
+                      if (currentEmbedUrl) {
+                        setUseEmbedPlayer(true);
+                        setAutoSwitchedEmbed(true);
+                      }
+                    }}
+                  />
+                ) : (
+                  <div className="flex items-center justify-center h-full text-gray-500">
+                    {t('watch.noSource')}
+                  </div>
+                )}
+              </div>
+
+              {(currentVideoUrl && currentEmbedUrl) && (
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-primary-lighter/60 border border-white/5 rounded-lg px-3 py-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUseEmbedPlayer(false);
+                        setAutoSwitchedEmbed(false);
+                      }}
+                      className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors ${
+                        !shouldRenderEmbed
+                          ? 'bg-blue-600 text-white border-blue-500'
+                          : 'bg-gray-800 text-gray-300 border-gray-700 hover:bg-gray-700'
+                      }`}
+                    >
+                      {t('watch.primaryPlayer')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUseEmbedPlayer(true);
+                        setAutoSwitchedEmbed(false);
+                      }}
+                      className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors ${
+                        shouldRenderEmbed
+                          ? 'bg-blue-600 text-white border-blue-500'
+                          : 'bg-gray-800 text-gray-300 border-gray-700 hover:bg-gray-700'
+                      }`}
+                    >
+                      {t('watch.backupPlayer')}
+                    </button>
+                  </div>
+
+                  {autoSwitchedEmbed && shouldRenderEmbed && (
+                    <span className="text-xs text-amber-400">
+                      {t('watch.autoSwitchedBackup')}
+                    </span>
+                  )}
                 </div>
               )}
             </div>

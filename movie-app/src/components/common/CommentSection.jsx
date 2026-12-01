@@ -20,12 +20,15 @@ function CommentSection({ movieSlug, episodeSlug }) {
     try {
       setLoading(true);
       const response = await fetch(`${backendUrl}/comments/${movieSlug}/${episodeSlug}`);
-      const data = await response.json();
-      if (response.ok) {
-        setComments(data);
+      if (!response.ok) {
+        setComments([]);
+        return;
       }
+      const data = await response.json();
+      setComments(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Failed to fetch comments", err);
+      setComments([]);
     } finally {
       setLoading(false);
     }

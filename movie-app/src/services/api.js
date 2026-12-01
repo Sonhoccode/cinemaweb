@@ -1,4 +1,12 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL;
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'https://phimapi.com').replace(/\/+$/, '');
+
+const fetchJson = async (url) => {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`API request failed: ${response.status}`);
+  }
+  return response.json();
+};
 
 const toList = (payload) => {
   if (Array.isArray(payload)) return payload;
@@ -56,11 +64,13 @@ export const api = {
   // Get movie details
   async getMovieDetail(slug) {
     try {
-      const response = await fetch(`${API_BASE}/phim/${slug}`);
-      const data = await response.json();
+      const data = await fetchJson(`${API_BASE}/phim/${slug}`);
 
       if ((data.status === true || data.status === "success") && data.movie) {
-        return { ...data.movie, episodes: data.episodes };
+        return {
+          ...data.movie,
+          episodes: Array.isArray(data.episodes) ? data.episodes : [],
+        };
       }
       throw new Error("Movie not found");
     } catch (error) {

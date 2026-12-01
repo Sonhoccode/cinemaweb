@@ -9,23 +9,30 @@ function Settings() {
   const [autoPlay, setAutoPlay] = useState(true);
 
   useEffect(() => {
-    // Load settings from localStorage
-    const savedSeekTime = localStorage.getItem('player_seek_time');
-    if (savedSeekTime) setSeekTime(parseInt(savedSeekTime));
+    try {
+      const savedSeekTime = localStorage.getItem('player_seek_time');
+      if (savedSeekTime) setSeekTime(parseInt(savedSeekTime, 10) || 10);
 
-    const savedAutoPlay = localStorage.getItem('player_auto_play');
-    if (savedAutoPlay) setAutoPlay(savedAutoPlay === 'true');
+      const savedAutoPlay = localStorage.getItem('player_auto_play');
+      if (savedAutoPlay) setAutoPlay(savedAutoPlay === 'true');
+    } catch {
+      // Ignore storage access restrictions
+    }
   }, []);
 
   const handleSeekTimeChange = (value) => {
     setSeekTime(value);
-    localStorage.setItem('player_seek_time', value);
+    try {
+      localStorage.setItem('player_seek_time', String(value));
+    } catch {}
   };
 
   const handleAutoPlayChange = (e) => {
-      const checked = e.target.checked;
-      setAutoPlay(checked);
-      localStorage.setItem('player_auto_play', checked);
+    const checked = e.target.checked;
+    setAutoPlay(checked);
+    try {
+      localStorage.setItem('player_auto_play', String(checked));
+    } catch {}
   };
 
   return (

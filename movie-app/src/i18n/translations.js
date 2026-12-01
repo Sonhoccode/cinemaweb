@@ -73,6 +73,9 @@ export const translations = {
       backToInfo: 'Quay lại thông tin phim',
       loadError: 'Không tìm thấy phim hoặc lỗi kết nối.',
       noSource: 'Không có nguồn phát cho tập này',
+      primaryPlayer: 'Nguồn chính (HLS)',
+      backupPlayer: 'Nguồn dự phòng (Embed)',
+      autoSwitchedBackup: 'Đã tự động chuyển sang nguồn dự phòng do luồng HLS bị chặn hoặc lỗi trên trình duyệt này.',
       episodeList: 'Danh sách tập',
       info: 'Thông tin phim',
       year: 'Năm phát hành',
@@ -147,7 +150,10 @@ export const translations = {
       seekLabel: 'Cài đặt bước nhảy (Seek Time)',
       autoNext: 'Tự động phát tập tiếp',
       autoNextHint: 'Chuyển tập khi hết phim (Sắp có)',
-      settingsButtonTitle: 'Cài đặt Player'
+      settingsButtonTitle: 'Cài đặt Player',
+      loadingStream: 'Đang tải nguồn phát...',
+      streamError: 'Không thể phát luồng video này trên trình duyệt hiện tại.',
+      retry: 'Thử tải lại'
     },
     room: {
       title: 'Xem Chung',
@@ -286,6 +292,9 @@ export const translations = {
       backToInfo: 'Back to movie info',
       loadError: 'Movie not found or connection error.',
       noSource: 'No source for this episode',
+      primaryPlayer: 'Primary (HLS)',
+      backupPlayer: 'Backup (Embed)',
+      autoSwitchedBackup: 'Automatically switched to backup player because the HLS stream failed or was blocked in this browser.',
       episodeList: 'Episode List',
       info: 'Movie Info',
       year: 'Release year',
@@ -360,7 +369,10 @@ export const translations = {
       seekLabel: 'Seek step (Seek Time)',
       autoNext: 'Auto play next episode',
       autoNextHint: 'Switch episode when finished (Coming soon)',
-      settingsButtonTitle: 'Player Settings'
+      settingsButtonTitle: 'Player Settings',
+      loadingStream: 'Loading stream...',
+      streamError: 'Unable to play this video stream in the current browser.',
+      retry: 'Retry'
     },
     room: {
       title: 'Watch Together',
