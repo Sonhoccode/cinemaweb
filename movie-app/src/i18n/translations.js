@@ -22,7 +22,8 @@ export const translations = {
       resultsFor: 'Kết quả tìm kiếm cho:',
       searching: 'Đang tìm kiếm...',
       foundResults: 'Tìm thấy {count} kết quả',
-      noResults: 'Không tìm thấy phim nào phù hợp với từ khóa của bạn.'
+      noResults: 'Không tìm thấy phim nào phù hợp với từ khóa của bạn.',
+      viewAllResults: 'Xem tất cả kết quả cho "{keyword}"'
     },
     filters: {
       all: 'Tất cả',
@@ -67,7 +68,8 @@ export const translations = {
       country: 'Quốc gia:',
       content: 'Nội dung phim',
       episodeList: 'Danh sách tập',
-      updating: 'Đang cập nhật'
+      updating: 'Đang cập nhật',
+      relatedMovies: 'Phim cùng thể loại'
     },
     watch: {
       backToInfo: 'Quay lại thông tin phim',
@@ -241,7 +243,8 @@ export const translations = {
       resultsFor: 'Search results for:',
       searching: 'Searching...',
       foundResults: 'Found {count} results',
-      noResults: 'No movies match your search.'
+      noResults: 'No movies match your search.',
+      viewAllResults: 'View all results for "{keyword}"'
     },
     filters: {
       all: 'All',
@@ -286,7 +289,8 @@ export const translations = {
       country: 'Country:',
       content: 'Synopsis',
       episodeList: 'Episode List',
-      updating: 'Updating'
+      updating: 'Updating',
+      relatedMovies: 'Related Movies'
     },
     watch: {
       backToInfo: 'Back to movie info',

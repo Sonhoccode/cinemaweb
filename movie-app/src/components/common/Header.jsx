@@ -4,6 +4,7 @@ import useAuth from '../../hooks/useAuth';
 import SearchBar from './SearchBar';
 import { api } from '../../services/api';
 import { useI18n } from '../../i18n';
+import { ENABLE_BACKEND_FEATURES } from '../../config/features';
 
 function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -160,7 +161,7 @@ function Header() {
             </svg>
           </button>
 
-          {user ? (
+          {ENABLE_BACKEND_FEATURES && (user ? (
              <div className="relative group">
                <button className="flex items-center gap-2 text-white font-medium hover:text-accent-cyan transition-colors">
                  <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-xs font-bold">
@@ -208,7 +209,7 @@ function Header() {
                 {t('nav.register')}
               </Link>
             </div>
-          )}
+          ))}
         </div>
       </nav>
 

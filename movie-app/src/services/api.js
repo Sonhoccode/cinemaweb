@@ -1,4 +1,25 @@
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'https://phimapi.com').replace(/\/+$/, '');
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const MAX_CACHE_ENTRIES = 50;
+const memoryCache = new Map();
+
+const getCached = (key) => {
+  const entry = memoryCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    memoryCache.delete(key);
+    return null;
+  }
+  return entry.value;
+};
+
+const setCached = (key, value) => {
+  if (memoryCache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = memoryCache.keys().next().value;
+    if (oldestKey !== undefined) memoryCache.delete(oldestKey);
+  }
+  memoryCache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
+};
 
 const fetchJson = async (url) => {
   const response = await fetch(url);
@@ -81,10 +102,14 @@ export const api = {
 
   // Get categories
   async getCategories() {
+    const cacheKey = 'categories';
+    const cached = getCached(cacheKey);
+    if (cached) return cached;
     try {
-      const response = await fetch(`${API_BASE}/the-loai`);
-      const data = await response.json();
-      return toList(data);
+      const data = await fetchJson(`${API_BASE}/the-loai`);
+      const list = toList(data);
+      setCached(cacheKey, list);
+      return list;
     } catch (error) {
       console.error("Error fetching categories:", error);
       throw error;
@@ -93,17 +118,21 @@ export const api = {
 
   // Get movies by category
   async getMoviesByCategory(categorySlug, page = 1) {
+    const cacheKey = `category:${categorySlug}:${page}`;
+    const cached = getCached(cacheKey);
+    if (cached) return cached;
     try {
-      const response = await fetch(
+      const data = await fetchJson(
         `${API_BASE}/v1/api/the-loai/${categorySlug}?page=${page}`,
       );
-      const data = await response.json();
 
-      return {
+      const result = {
         movies: data.data?.items || [],
         totalPages: data.data?.params?.pagination?.totalPages || 1,
         currentPage: page,
       };
+      setCached(cacheKey, result);
+      return result;
     } catch (error) {
       console.error("Error fetching category movies:", error);
       throw error;
@@ -112,10 +141,14 @@ export const api = {
 
   // Get countries
   async getCountries() {
+    const cacheKey = 'countries';
+    const cached = getCached(cacheKey);
+    if (cached) return cached;
     try {
-      const response = await fetch(`${API_BASE}/quoc-gia`);
-      const data = await response.json();
-      return toList(data);
+      const data = await fetchJson(`${API_BASE}/quoc-gia`);
+      const list = toList(data);
+      setCached(cacheKey, list);
+      return list;
     } catch (error) {
       console.error("Error fetching countries:", error);
       throw error;

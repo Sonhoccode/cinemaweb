@@ -6,7 +6,8 @@ import EpisodeList from '../components/player/EpisodeList';
 import useAuth from '../hooks/useAuth';
 import RatingComponent from '../components/common/RatingComponent';
 import CommentSection from '../components/common/CommentSection';
-import { SHOW_ROOM_FEATURES } from '../config/features';
+import RelatedMovies from '../components/movie/RelatedMovies';
+import { SHOW_ROOM_FEATURES, ENABLE_BACKEND_FEATURES } from '../config/features';
 import { useI18n } from '../i18n';
 import { stripHtml } from '../utils/helpers';
 
@@ -39,7 +40,7 @@ function MovieDetail() {
   }, [slug]);
 
   useEffect(() => {
-    if (user && movie) {
+    if (ENABLE_BACKEND_FEATURES && user && movie) {
         fetchHistory();
     }
   }, [user, movie]);
@@ -309,11 +310,21 @@ function MovieDetail() {
             </div>
          )}
 
-        {/* Rating and Comments Section */}
-        <div className="container max-w-4xl mx-auto mt-12 space-y-8">
-           <RatingComponent movieSlug={slug} />
-           <CommentSection movieSlug={slug} episodeSlug="all" />
+        {/* Related Movies Section */}
+        <div className="container mx-auto mt-12">
+          <RelatedMovies
+            categorySlug={movie.category?.[0]?.slug}
+            currentMovieSlug={movie.slug}
+          />
         </div>
+
+        {/* Rating and Comments Section */}
+        {ENABLE_BACKEND_FEATURES && (
+          <div className="container max-w-4xl mx-auto mt-12 space-y-8">
+             <RatingComponent movieSlug={slug} />
+             <CommentSection movieSlug={slug} episodeSlug="all" />
+          </div>
+        )}
 
 
       </div>

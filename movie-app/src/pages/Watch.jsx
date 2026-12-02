@@ -4,9 +4,10 @@ import { api } from '../services/api';
 import VideoPlayer from '../components/player/VideoPlayer';
 import EpisodeList from '../components/player/EpisodeList';
 import CommentSection from '../components/common/CommentSection';
+import RelatedMovies from '../components/movie/RelatedMovies';
 import { LoadingSpinner } from '../components/common/Loading';
 import useAuth from '../hooks/useAuth';
-import { SHOW_ROOM_FEATURES } from '../config/features';
+import { SHOW_ROOM_FEATURES, ENABLE_BACKEND_FEATURES } from '../config/features';
 import { useI18n } from '../i18n';
 import { stripHtml } from '../utils/helpers';
 
@@ -79,9 +80,9 @@ function Watch() {
 
   // Fetch history when user logs in or movie changes
   useEffect(() => {
-    if (user && movie) {
+    if (ENABLE_BACKEND_FEATURES && user && movie) {
         fetchHistory();
-    } else if (movie && !user) {
+    } else if (movie && (!ENABLE_BACKEND_FEATURES || !user)) {
         // If not logged in, check URL or navigation state
         if (!initialLoadDone) {
             const epParam = searchParams.get('ep');
@@ -228,7 +229,7 @@ function Watch() {
   }, [currentEpisode, movie, serverIndex]);
 
   useEffect(() => {
-    if (user && movie && !loading) {
+    if (ENABLE_BACKEND_FEATURES && user && movie && !loading) {
       const serverData = movie.episodes?.[serverIndex]?.server_data || [];
       const currentEpData = serverData[currentEpisode];
       
@@ -474,13 +475,21 @@ function Watch() {
           </div>
         </div>
 
+        {/* Related Movies Section */}
+        <RelatedMovies
+          categorySlug={movie.category?.[0]?.slug}
+          currentMovieSlug={movie.slug}
+        />
+
         {/* Comment Section - Moved to bottom for mobile layout per user request */}
-        <div className="mt-8">
-           <CommentSection 
-              movieSlug={slug} 
-              episodeSlug={serverData[currentEpisode]?.slug || `tap-${currentEpisode + 1}`} 
-            />
-        </div>
+        {ENABLE_BACKEND_FEATURES && (
+          <div className="mt-8">
+             <CommentSection 
+                movieSlug={slug} 
+                episodeSlug={serverData[currentEpisode]?.slug || `tap-${currentEpisode + 1}`} 
+              />
+          </div>
+        )}
       </div>
     </div>
   );
