@@ -8,6 +8,7 @@ import { LoadingSpinner } from '../components/common/Loading';
 import useAuth from '../hooks/useAuth';
 import { SHOW_ROOM_FEATURES } from '../config/features';
 import { useI18n } from '../i18n';
+import { stripHtml } from '../utils/helpers';
 
 function Watch() {
   const { slug } = useParams();
@@ -465,7 +466,7 @@ function Watch() {
                  <div className="pt-2">
                     <span className="text-gray-500 block mb-1">{t('watch.content')}</span>
                     <p className="line-clamp-6 leading-relaxed text-justify text-gray-400">
-                      {movie.content}
+                      {stripHtml(movie.content)}
                     </p>
                  </div>
                </div>

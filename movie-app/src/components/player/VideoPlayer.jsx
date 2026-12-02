@@ -186,7 +186,7 @@ const VideoPlayer = forwardRef(
         el.playsInline = true;
         el.setAttribute('playsinline', '');
         el.setAttribute('webkit-playsinline', 'true');
-        el.preload = 'metadata';
+        el.preload = 'auto';
         host.appendChild(el);
         return el;
       };
@@ -341,18 +341,24 @@ const VideoPlayer = forwardRef(
         let networkRetries = 0;
         let mediaRetries = 0;
 
-        const hls = new Hls({
+        let hls;
+        const hlsConfig = {
           enableWorker: true,
           lowLatencyMode: false,
           backBufferLength: 90,
           maxBufferLength: 30,
-          manifestLoadingTimeOut: 10000,
+          manifestLoadingTimeOut: 6000,
           manifestLoadingMaxRetry: 1,
-          levelLoadingTimeOut: 10000,
+          levelLoadingTimeOut: 6000,
           levelLoadingMaxRetry: 1,
-          fragLoadingTimeOut: 12000,
+          fragLoadingTimeOut: 10000,
           fragLoadingMaxRetry: 2,
-        });
+        };
+        try {
+          hls = new Hls(hlsConfig);
+        } catch {
+          hls = new Hls({ ...hlsConfig, enableWorker: false });
+        }
         hlsRef.current = hls;
 
         const updateQuality = (newQuality) => {
@@ -378,7 +384,12 @@ const VideoPlayer = forwardRef(
           ].sort((a, b) => b - a);
           const availableQualities = heights.length > 0 ? [0, ...heights] : [];
 
-          initPlyrInstance(videoEl, availableQualities, updateQuality);
+          try {
+            initPlyrInstance(videoEl, availableQualities, updateQuality);
+          } catch (err) {
+            console.error('VideoPlayer: Plyr init failed, using native controls', err);
+            videoEl.controls = true;
+          }
           setIsLoadingStream(false);
           tryAutoStart(videoEl);
         });
@@ -387,7 +398,7 @@ const VideoPlayer = forwardRef(
           if (isCancelled || !data?.fatal) return;
 
           if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-            if (networkRetries < 1) {
+            if (manifestReady && networkRetries < 1) {
               networkRetries += 1;
               hls.startLoad();
               return;
@@ -431,7 +442,7 @@ const VideoPlayer = forwardRef(
               failStream();
             }
           }
-        }, 12000);
+        }, 7000);
 
         hls.loadSource(src);
         hls.attachMedia(videoEl);

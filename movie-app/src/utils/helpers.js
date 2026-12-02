@@ -1,7 +1,36 @@
-// Format image URL through proxy
+// Format image URL using direct CDN domain
 export const formatImageUrl = (imageUrl) => {
   if (!imageUrl) return '';
-  return `https://phimapi.com/image.php?url=${encodeURIComponent(imageUrl)}`;
+  const trimmed = String(imageUrl).trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed;
+  }
+  return `https://phimimg.com/${trimmed.replace(/^\/+/, '')}`;
+};
+
+// Strip HTML tags and decode HTML entities safely for movie descriptions
+export const stripHtml = (html) => {
+  if (!html) return '';
+  const normalized = String(html)
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<\/\s*p\s*>/gi, '\n')
+    .replace(/<[^>]+>/g, '');
+
+  if (typeof document !== 'undefined') {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = normalized;
+    return textarea.value.replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  return normalized
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 };
 
 // Get quality label from movie data

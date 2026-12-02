@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { api } from '../../services/api';
 import { useI18n } from '../../i18n';
 import { LoadingSkeleton } from '../common/Loading';
+import { stripHtml } from '../../utils/helpers';
 
 function HotMovies() {
   const { t } = useI18n();
@@ -132,8 +133,7 @@ function HotMovies() {
             </div>
 
             <p className="text-gray-400 line-clamp-3 md:line-clamp-4 max-w-3xl text-lg leading-relaxed border-l-4 border-blue-600 pl-4 bg-gradient-to-r from-blue-600/10 to-transparent py-2 rounded-r-lg">
-               {/* Description might not be in list API, fallback or check data */}
-               {currentMovie.content || t('home.heroSubtitle1')}
+               {stripHtml(currentMovie.content) || t('home.heroSubtitle1')}
             </p>
             
             <div className="flex items-center gap-6 pt-4">
@@ -175,11 +175,16 @@ function HotMovies() {
                     }
                   `}
                 >
-                  {/* ss */}
                   <img 
                     src={api.getImageUrl(movie.thumb_url || movie.poster_url)} 
                     alt={movie.name}
-                    className="w-24 h-16 object-cover rounded-lg shadow-md flex-shrink-0"
+                    onError={(e) => {
+                      const fallbackUrl = api.getImageUrl(movie.poster_url);
+                      if (e.currentTarget.src !== fallbackUrl) {
+                        e.currentTarget.src = fallbackUrl;
+                      }
+                    }}
+                    className="w-24 h-16 object-cover rounded-lg shadow-md flex-shrink-0 bg-gray-800"
                   />
                   <div className="flex flex-col justify-center min-w-0">
                     <h4 className={`font-semibold text-sm truncate ${index === currentIndex ? 'text-blue-400' : 'text-gray-200'}`}>

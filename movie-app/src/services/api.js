@@ -164,13 +164,12 @@ export const api = {
   getImageUrl(imageUrl) {
     if (!imageUrl) return '/placeholder.jpg';
 
-    // If already a full URL, return as is
-    if (imageUrl.startsWith('http')) return imageUrl;
+    const trimmed = String(imageUrl).trim();
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
 
-    // Otherwise construct the full URL using the CDN domain
-    const fullUrl = `https://phimimg.com/${imageUrl}`;
-    
-    // Return the WebP proxy URL
-    return `${API_BASE}/image.php?url=${fullUrl}`;
+    const cleanPath = trimmed.replace(/^\/+/, '');
+    return `https://phimimg.com/${cleanPath}`;
   }
 };

@@ -8,6 +8,7 @@ import RatingComponent from '../components/common/RatingComponent';
 import CommentSection from '../components/common/CommentSection';
 import { SHOW_ROOM_FEATURES } from '../config/features';
 import { useI18n } from '../i18n';
+import { stripHtml } from '../utils/helpers';
 
 function MovieDetail() {
   const { slug } = useParams();
@@ -274,8 +275,8 @@ function MovieDetail() {
             
              <div className="bg-primary-lighter/50 backdrop-blur-sm border border-white/5 rounded-2xl p-6 md:p-8">
               <h3 className="text-xl font-bold text-white mb-4 border-l-4 border-accent-cyan pl-3">{t('movie.content')}</h3>
-              <p className="leading-relaxed text-gray-300 text-justify">
-                {movie.content}
+              <p className="leading-relaxed text-gray-300 text-justify whitespace-pre-line">
+                {stripHtml(movie.content)}
               </p>
             </div>
           </div>
